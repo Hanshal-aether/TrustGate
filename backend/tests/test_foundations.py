@@ -239,6 +239,9 @@ def test_migration_runs_on_clean_database(tmp_path, monkeypatch):
 def test_database_itself_refuses_cross_tenant_even_with_raw_sql():
     from sqlalchemy import text
     from app.database import engine
+    with engine.connect() as c0:
+        if c0.execute(text("select rolsuper or rolbypassrls from pg_roles where rolname = current_user")).scalar():
+            pytest.skip("connected as a superuser/BYPASSRLS role (docker-compose default): RLS does not apply. See scripts/create_app_role.sql")
     a, _ = make_tenant("RA"); b, _ = make_tenant("RB")
     for tid, mail in ((a, "ra@x.com"), (b, "rb@x.com")):
         s = tenant_session(tid); s.add(models.Account(email=mail)); s.commit(); s.close()

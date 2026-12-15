@@ -107,6 +107,8 @@ def anth_script(final_input, calls_first=True):
 @pytest.fixture
 def anth(monkeypatch):
     monkeypatch.setenv("AGENT_BACKEND", "anthropic"); monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    for v in ("AGENT_MODEL", "AGENT_API_BASE", "AGENT_API_KEY"):  # a developer's .env must not change what the test expects
+        monkeypatch.delenv(v, raising=False)
 
 
 def test_agent_uses_tools_then_submits(anth, monkeypatch):
